@@ -46,6 +46,15 @@ skills:
     references: []
     templates: []
     scripts: []
+  - name: development-cleanup
+    category: general
+    status: active
+    platforms: [claude, codex]
+    description: "用于隔离、清理和回查任何语言开发、构建、测试、调试或验证产生的临时资源，包括编译产物、缓存、测试数据、进程、容器、镜像和临时服务。"
+    ui_metadata: false
+    references: []
+    templates: []
+    scripts: []
   - name: frontend-acceptance
     category: frontend
     status: active

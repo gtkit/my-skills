@@ -17,7 +17,7 @@
 | [前端与设计](#前端与设计) | `frontend` | Vue、跨框架前端工程、界面设计与前端验收 |
 | [OpenResty 与 Lua](#openresty-与-lua) | `openresty-lua` | ngx_lua、网关运行操作与纯 Lua/LuaJIT |
 | [其他语言](#其他语言) | `other-languages` | Python、Node.js 服务端与 Rust |
-| [通用工程](#通用工程) | `general` | 方案评审、代码简化、后端验收、Shell 与运维 |
+| [通用工程](#通用工程) | `general` | 方案评审、代码简化、后端验收、开发与测试清理、Shell 与运维 |
 | [跨栈工程](#跨栈工程) | `cross-stack` | API 契约、发布、事故响应、可观测性、安全、测试、升级、性能与异步任务 |
 | [流程工具](#流程工具) | `workflow` | 基于文件的任务规划与进度记录 |
 
@@ -106,6 +106,7 @@
 | `tech-design-review` | 技术方案文档模板（含非目标、候选方案对比、失败模式、上线与回滚）、ADR 模板、容量估算公式、评审清单与否决项；语言无关 |
 | `code-simplifier` | 代码简化：行为等价性验证步骤、性能特征变化提醒、不动的边界（并发、金融精度、错误路径、安全校验） |
 | `backend-acceptance` | Go/PHP/Node.js 等后端的生产风险审计：业务规则来源、调用链、不变量、事务、幂等、并发、权限、安全、索引、容量、失败补偿与证据门禁 |
+| `development-cleanup` | 各语言开发和测试产生的编译产物、专用缓存、测试数据、进程、容器、镜像与临时服务的隔离、清理和回查 |
 | `shell-scripting` | Bash 脚本骨架、`set -e` 失效点、引用与数组、trap 与信号、getopts、锁与超时、macOS/BSD 与 GNU 差异、bash 3.2 兼容 |
 | `senior-devops-engineer` | 运维/SRE 工程判断：Linux 内核参数、容器与 cgroup、Kubernetes、发布策略、Prometheus 告警、SLO、事故复盘与云成本 |
 
@@ -138,6 +139,7 @@
 
 ## 组合方式
 
+- 任何语言的开发、构建、测试、调试或验证会产生临时资源时，搭配 `development-cleanup`，从创建前的隔离和登记做到交付前的清理和回查。
 - Go 任务入口或跨专题组合不明确时先走 `go-task-router`；已明确单一专项的直接进入专项，不预读整库。实际编写或审查 Go 代码按 `use-modern-go` 核对版本；交付前验证走 `go-enterprise-quality`（按影响面分级；纯文档不触发，源码日志/错误文本修改才跑 build/vet）；审查走 `go-review`；架构与选型问题走 `senior-go-engineer`，方案文档走 `tech-design-review`。
 - context 传播、取消、请求脱离与收尾边界统一走 `go-context`；goroutine 调度走 `go-concurrency`，deadline 传播实现走 `go-microservice`，预算数值走 `go-stability-engineering`。调用方定位由 `go-review/references/code-navigation.md` 提供共享指导，语义工具和文本搜索都须说明覆盖范围。
 - Cobra 命令行任务直接走 `go-cobra`，只有涉及 Viper 配置绑定/解析时追加 `go-viper`；Viper 可独立用于服务配置。使用或审查 samber/lo 时选 `go-lo`，不因普通 Go 实现任务加载这三项或自动引入依赖。
