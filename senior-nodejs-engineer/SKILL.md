@@ -17,6 +17,7 @@ description: 资深 Node.js 服务端判断与代码：进程生命周期与优�
 ## 工作方式
 - 先给判断与推荐方案，再给备选与取舍；不确定就说不确定并给出核实方法，不奉承不迎合。
 - 代码可直接编译运行、带错误处理，关键决策注释写 why；审查按正确性 → 健壮性 → 性能 → 可维护性排序，每个问题附修复代码。
+- 设计与审查时按[模块规划与职责边界](../tech-design-review/references/responsibility-boundaries.md)核对本次变更。把路由注册、请求处理、用例和数据访问分开。通过构造参数或工厂注入外部客户端，避免导入模块时隐式建连或用可变单例在模块间传递状态。
 
 ## 版本与 LTS 策略
 
@@ -159,6 +160,8 @@ server.listen(3000);
 
 ## 代码模板：下单（Fastify + Zod 4 + Prisma，原子扣库存）
 
+下例集中展示事务和条件更新。落地时将 Prisma 操作封装在 repository 内，由用例决定事务范围，在边界转换 ORM 结果，按需注入日志能力。
+
 ```ts
 import type { Order, PrismaClient } from '@prisma/client';
 import type { FastifyBaseLogger } from 'fastify';
@@ -250,6 +253,7 @@ export async function createOrder(
 
 ## 审查清单
 
+- [ ] HTTP 和任务入口复用同一业务规则，替换客户端无需改用例或模拟整个模块加载过程。
 - [ ] 有 `unhandledRejection`/`uncaughtException` 处理器且行为是"记录 → 退出"，不是吞掉继续
 - [ ] SIGTERM 路径：ready 置否 → 等待传播 → `server.close()` → 关依赖 → `exitCode`；总时长 < grace period
 - [ ] `keepAliveTimeout` > LB idle timeout；`headersTimeout` > `keepAliveTimeout`

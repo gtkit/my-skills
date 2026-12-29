@@ -28,7 +28,7 @@ description: "Use when Go/PHP or gRPC/gateway APIs and clients need shared contr
 
 ## 按顺序执行
 
-1. **划定接口集合**：列出方法、路径、请求头、query/path/body、成功响应、错误响应、鉴权要求和副作用。把同一路径的不同 content type 分开记录。
+1. **划定接口集合**：列出方法、路径、请求头、query/path/body、成功响应、错误响应、鉴权要求和副作用。把同一路径的不同 content type 分开记录。明确提供方、消费方和数据归属，区分公开字段与内部存储细节。更换实现时按原契约核对可观察行为。
 2. **按事实源建立 schema**：已有 proto 时先读取 `references/grpc-contracts.md`，保持 proto→生成代码/OpenAPI 的单向链，不手写第二份事实源。REST schema 遵循实际版本：OpenAPI v2 使用 `definitions`，3.x 使用 `components.schemas`；3.0 的 `nullable` 与 3.1 的含 `null` 类型不可混用。字段记录来源、必填性、空值、边界、扩展策略和示例。
 3. **固定跨栈表示**：
    - 错误 envelope 至少记录稳定的错误标识、面向用户的消息、字段错误、request/correlation id 和可重试提示；具体字段名、状态码和错误码以现有契约为准。

@@ -28,7 +28,7 @@ description: "Use when building or changing Vue 3 apps with JavaScript/TypeScrip
 
 ## 实现顺序
 
-1. **边界**：明确页面/组件输入输出、路由参数、权限、租户/用户上下文、加载/空态/错误态，以及服务端负责的校验。
+1. **边界**：明确页面/组件输入输出、路由参数、权限、租户/用户上下文、加载/空态/错误态，以及服务端负责的校验。按[模块规划与职责边界](../tech-design-review/references/responsibility-boundaries.md)明确每项共享状态的维护方。跨功能更新调用公开的 action 或 composable，避免直接改写其他模块的状态。
 2. **状态**：服务端数据用查询缓存层；本地 UI 状态用组件或 Pinia；能由现有状态推导的值不要复制进另一个 state。URL 能表达的筛选、分页和排序放 URL。
 3. **组件**：组件只拥有自己的交互和展示职责；跨页面副作用放 composable/service；不要在模板中执行网络请求、修改共享对象或写复杂业务规则。
 4. **类型与契约**：TypeScript 项目开启严格检查并让请求/响应类型来自 schema 或适配层；JS 项目用 JSDoc、运行时校验和显式边界。外部 JSON 先解析/校验，再进入领域模型。
@@ -47,6 +47,7 @@ description: "Use when building or changing Vue 3 apps with JavaScript/TypeScrip
 
 ## 交付前自查
 
+- [ ] 替换 API 适配器后，组件无需感知底层响应结构，取消、失败与加载状态仍符合原约定。
 - [ ] 所有需求字段和状态转换都有来源；未确认项已列明阻塞的步骤或待验证条件，不以假设补全。
 - [ ] API 错误、超时、取消、重试、401 和竞态都有用户可理解的结果。
 - [ ] 权限和租户隔离在后端强制，前端只负责显示和减少无效操作。

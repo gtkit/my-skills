@@ -103,10 +103,12 @@
 
 | skill | 内容 |
 |---|---|
-| `tech-design-review` | 技术方案文档模板（含非目标、候选方案对比、失败模式、上线与回滚）、ADR 模板、容量估算公式、评审清单与否决项；语言无关 |
+| `ai-instruction-privacy` | AI 内部指令隔离、发送确认、回显防护及各端输出检查 |
+| `tech-design-review` | 技术方案与 ADR 模板、分层与职责边界、容量估算、评审清单与否决项，适用于各语言 |
 | `code-simplifier` | 代码简化：行为等价性验证步骤、性能特征变化提醒、不动的边界（并发、金融精度、错误路径、安全校验） |
 | `backend-acceptance` | Go/PHP/Node.js 等后端的生产风险审计：业务规则来源、调用链、不变量、事务、幂等、并发、权限、安全、索引、容量、失败补偿与证据门禁 |
 | `development-cleanup` | 各语言开发和测试产生的编译产物、专用缓存、测试数据、进程、容器、镜像与临时服务的隔离、清理和回查 |
+| `git-commit` | 按实际差异撰写 Git 提交标题和按主题分条的正文大纲 |
 | `shell-scripting` | Bash 脚本骨架、`set -e` 失效点、引用与数组、trap 与信号、getopts、锁与超时、macOS/BSD 与 GNU 差异、bash 3.2 兼容 |
 | `senior-devops-engineer` | 运维/SRE 工程判断：Linux 内核参数、容器与 cgroup、Kubernetes、发布策略、Prometheus 告警、SLO、事故复盘与云成本 |
 
@@ -123,6 +125,7 @@
 | `runtime-upgrade-migration` | Go、PHP/Laravel、Vue/Node、OpenResty 的版本升级、兼容矩阵、分阶段迁移和回滚。 |
 | `fullstack-performance` | 浏览器到网关、PHP/Go、Redis、数据库和 MQ 的性能预算、基线、压测、定位和容量评估。 |
 | `async-job-contracts` | Laravel Queue、Go MQ 和跨语言事件的 schema 版本、投递语义、幂等、重试、DLQ、顺序和回放。 |
+| `wails3-react-desktop` | Wails v3 + React 多窗桌面端的四层架构边界、前后端可插拔模块、IPC/流式推送、SQLite 本地存储、Win/Mac 兼容与 Craft-Native 桌面质感约束。 |
 
 ### 流程工具
 
@@ -149,6 +152,7 @@
 - Go/PHP/前端/OpenResty 的接口联调先走 `cross-stack-api-contract`；发布顺序、迁移、灰度或回滚走 `polyglot-release-engineering`；PHP 代码交付门禁走 `php-enterprise-quality`。
 - 生产故障先走 `incident-response`；跨语言链路字段和告警走 `cross-stack-observability`；OpenResty 配置与流量操作走 `openresty-gateway-operations`。
 - 跨语言依赖、密钥和镜像治理走 `polyglot-security-supply-chain`；测试层次和故障注入设计走 `polyglot-test-engineering`；版本升级走 `runtime-upgrade-migration`；跨层性能排查走 `fullstack-performance`；事件/任务契约走 `async-job-contracts`。
+- 开发或审查 Wails v3 + React 多窗桌面端时走 `wails3-react-desktop`，并按需联动 Go 专项（`go-concurrency`、`go-error-handling`、`go-security`、`use-modern-go`）、前端与视觉技能（`senior-frontend-engineer`、`frontend-design`、`anti-ui-slop`）以及 AI 外发隐私隔离（`ai-instruction-privacy`）。
 - 主题归属只有一处实现，其他 skill 引用而不重复：日志/metrics/tracing 在 `go-observability`；限流/熔断/重试/超时预算在 `go-stability-engineering`；缓存一致性在 `go-cache-consistency`；事务与分布式事务在 `go-data-consistency`；错误类型与错误码在 `go-error-handling`。
 
 ## 重复与近似职责审查
@@ -172,6 +176,7 @@
 
 ## 通用原则与团队默认
 
+- 高内聚、低耦合、可插拔的判断标准见[模块规划与职责边界](tech-design-review/references/responsibility-boundaries.md)。设计时划分职责与数据归属，开发时明确依赖和替换点，审查时沿实际调用链核对契约与副作用。
 - 本仓库默认目标 Go 1.27；实际项目先读 `go.mod` 与工具链政策，按项目声明版本使用 `use-modern-go`，不自动升级。
 - 本仓库团队默认与示例采用 `github.com/gtkit/logger/v2`（包级 `*Ctx` 函数、zap 字段）及 `go-error-handling` 的 AppError 模型。目标项目已有日志、错误码、响应结构和依赖装配时沿用它们；技能示例不授权迁移日志库、错误模型、目录或依赖方向。
 - `http.Server` 显式设置全部超时字段；`/livez` 不带依赖检查，`/readyz` 才带。

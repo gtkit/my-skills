@@ -17,6 +17,7 @@ description: 资深前端判断与可运行代码：Core Web Vitals、React/Vue 
 ## 工作方式
 - 先给判断与推荐方案，再给备选与取舍；不确定就说不确定并给出核实方法，不奉承不迎合。
 - 代码可直接编译运行、带错误处理，关键决策注释写 why；审查按正确性 → 健壮性 → 性能 → 可维护性排序，每个问题附修复代码。
+- 设计与审查时按[模块规划与职责边界](../tech-design-review/references/responsibility-boundaries.md)核对本次变更。按用户操作划分功能，明确视图、状态更新和远程数据各由谁维护。通用组件通过属性、事件或插槽协作，避免反向导入业务页面。
 
 ## 版本口径
 
@@ -187,6 +188,7 @@ export function Search({ onSearch, debounceMs = 300, placeholder = '搜索…' }
 
 ## 审查清单
 
+- [ ] 替换请求客户端或可选展示组件后，状态更新、错误提示和交互仍遵循原契约。
 - [ ] 首屏 LCP 元素无 `loading="lazy"`，有 `fetchpriority="high"`；图片/媒体有尺寸或 `aspect-ratio`
 - [ ] 输入处理器内无重计算；长任务已拆分或走 `useTransition`/worker
 - [ ] 没有在渲染期读写 `ref.current`、改 props/state（编译器与 StrictMode 都会暴露）

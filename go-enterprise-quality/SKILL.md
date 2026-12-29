@@ -48,7 +48,7 @@ allowed-tools: "Read, Write, Edit, Bash, Glob, Grep"
 
 1. **读现有代码**：同包的错误处理风格（哨兵 / `*AppError`）、命名、日志方式、context 传递方式，新代码与之一致。
 2. **核对接口契约**：要实现的接口有哪些方法、文档承诺了什么（是否允许并发调用、是否可重入）。
-3. **列出依赖方**：按 [共享代码导航参考](../go-review/references/code-navigation.md) 定位符号、引用、实现与装配点；缺语义工具时明确文本核对的覆盖限制。
+3. **列出依赖方**：按 [共享代码导航参考](../go-review/references/code-navigation.md) 定位符号、引用、实现与装配点；缺语义工具时明确文本核对的覆盖限制。按[模块规划与职责边界](../tech-design-review/references/responsibility-boundaries.md)确认本次规则和状态归属，分开核对调用与 import 方向。
 4. **读现有测试**：用户要求补测试时沿用现有风格（table-driven、testify、httptest、sqlmock）。
 
 ## 编码标准（写代码时逐条对照）
@@ -102,7 +102,7 @@ govulncheck ./...                            # 新增或升级依赖时
 4. **签名变化**：新增参数的每个调用方传的值是否正确，而不是为了编译通过传零值。
 5. 结论写进交付说明：调用方列表、每个调用方"已适配 / 无需适配（理由）"。
 
-交叉验证随改动类型顺带做：改 handler 查路由注册与中间件链；改 repository 查事务边界与连接释放；改 worker 查重试、幂等、失败恢复；新接口实现加 `var _ Iface = (*Impl)(nil)`；新配置项有默认值、无硬编码 URL / 端口 / 凭证。
+交叉验证随改动类型顺带做：改 handler 查路由注册与中间件链；改 repository 查事务边界与连接释放；改 worker 查重试、幂等、失败恢复；新接口实现加 `var _ Iface = (*Impl)(nil)`；新配置项有默认值、无硬编码 URL / 端口 / 凭证。替换实现时，编译期断言只覆盖方法签名，还要用同一组行为用例核对错误、结果和副作用。
 
 ## 契约声明的反证
 

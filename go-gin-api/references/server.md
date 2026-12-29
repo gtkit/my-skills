@@ -1,5 +1,7 @@
 # 服务骨架：main、健康检查、Recovery
 
+以下片段分别放在标注的文件中，省略 imports 和项目已有类型，未单独编译。健康检查示例使用 Go 1.25+ 的 `sync.WaitGroup.Go`。
+
 ## main：服务器、超时、优雅关闭
 
 ```go
@@ -21,9 +23,9 @@ func main() {
 	r.MaxMultipartMemory = 8 << 20
 	// 顺序即包裹顺序：Recovery 最外层；request_id/日志/metrics 中间件见 go-observability；限流见 go-stability-engineering。
 	r.Use(middleware.Recovery(), ginmw.Errors(), middleware.BodyLimit(1<<20), middleware.CORS([]string{"https://app.example.com"}))
-	health.Register(r, map[string]health.Checker{})
-	api := r.Group("/api/v1", middleware.JWT([]byte(os.Getenv("JWT_SECRET"))), middleware.RouteTimeout(5*time.Second))
-	api.GET("/ping", func(c *gin.Context) { c.String(http.StatusOK, "pong") })
+	readiness := health.NewReadiness(map[string]health.Checker{})
+	router.RegisterHealth(r, health.Livez, health.Readyz(readiness))
+	router.RegisterAPI(r, middleware.JWT([]byte(os.Getenv("JWT_SECRET"))))
 
 	srv := &http.Server{
 		Addr:              ":8080",
@@ -58,19 +60,59 @@ func main() {
 
 ## 健康检查
 
+路由文件只绑定已有函数。readiness 的处理函数将请求上下文传给探测逻辑，再根据结果返回响应。
+
 ```go
-// Register：/livez 只证明进程活着——挂上依赖检查后，DB 抖动会让 k8s 重启所有副本，形成重启风暴。
+// internal/router/routes.go
+func RegisterAPI(r gin.IRouter, auth gin.HandlerFunc) {
+	api := r.Group("/api/v1", auth, middleware.RouteTimeout(5*time.Second))
+	api.GET("/ping", handler.Ping)
+}
+
+func RegisterHealth(r gin.IRouter, livez, readyz gin.HandlerFunc) {
+	r.GET("/livez", livez)
+	r.GET("/readyz", readyz)
+}
+```
+
+```go
+// internal/handler/ping.go
+func Ping(c *gin.Context) {
+	c.String(http.StatusOK, "pong")
+}
+```
+
+```go
+// internal/health/handler.go
+func Livez(c *gin.Context) {
+	c.String(http.StatusOK, "ok")
+}
+
+func Readyz(check func(context.Context) map[string]string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		failed := check(c.Request.Context())
+		status := http.StatusOK
+		if len(failed) > 0 {
+			status = http.StatusServiceUnavailable
+		}
+		c.JSON(status, gin.H{"failed": failed})
+	}
+}
+```
+
+```go
+// internal/health/readiness.go
+// /livez 只证明进程活着。挂上依赖检查后，DB 抖动可能引发 k8s 重启风暴。
 // /readyz 才检查依赖，失败只是摘流量。每个依赖独立 2s 超时并行检查，总耗时受最慢者约束而非求和：
 // 串行时 5 个依赖最坏 10s，远超 kubelet 默认 timeoutSeconds=1（与 go-microservice 的 net/http 版实现相同）。
-func Register(r gin.IRouter, deps map[string]Checker) {
-	r.GET("/livez", func(c *gin.Context) { c.String(http.StatusOK, "ok") })
-	r.GET("/readyz", func(c *gin.Context) {
+func NewReadiness(deps map[string]Checker) func(context.Context) map[string]string {
+	return func(ctx context.Context) map[string]string {
 		var mu sync.Mutex
 		var wg sync.WaitGroup
 		failed := map[string]string{} // 只暴露依赖名：err.Error() 常含 DSN/主机名，进日志不进响应
 		for name, check := range deps {
 			wg.Go(func() {
-				ctx, cancel := context.WithTimeout(c.Request.Context(), perCheckTimeout)
+				ctx, cancel := context.WithTimeout(ctx, perCheckTimeout)
 				defer cancel()
 				if err := check(ctx); err != nil {
 					logger.WarnCtx(ctx, "readiness check failed", zap.String("dep", name), zap.Error(err))
@@ -81,12 +123,8 @@ func Register(r gin.IRouter, deps map[string]Checker) {
 			})
 		}
 		wg.Wait()
-		status := http.StatusOK
-		if len(failed) > 0 {
-			status = http.StatusServiceUnavailable
-		}
-		c.JSON(status, gin.H{"failed": failed})
-	})
+		return failed
+	}
 }
 ```
 

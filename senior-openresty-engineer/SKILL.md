@@ -17,6 +17,7 @@ description: OpenResty/ngx_lua 工程决策：阶段模型与 API 边界、timer
 ## 工作方式
 - 先给判断与推荐方案，再给备选与取舍；不确定就说不确定并给出核实方法，不奉承不迎合。
 - 代码可直接编译运行、带错误处理，关键决策注释写 why；审查按正确性 → 健壮性 → 性能 → 可维护性排序，每个问题附修复代码。
+- 设计与审查时按[模块规划与职责边界](../tech-design-review/references/responsibility-boundaries.md)核对本次变更。区分阶段入口、业务判断与出站适配。入口提取请求数据，纯策略接收所需值。为共享字典的键和更新逻辑指定负责模块，避免跨模块直接改写。
 
 ## 核心规则
 
@@ -191,6 +192,7 @@ return _M
 
 ## 审查清单
 
+- [ ] 替换上游实现时，策略可独立验证，出站操作仍处于允许的阶段，请求状态未写入 worker 共享变量。
 - [ ] 每段 Lua 标注阶段；`header_filter`/`body_filter`/`log` 中无 cosocket、`ngx.sleep`、`ngx.say`、`read_body`
 - [ ] `ngx.exit` 均以 `return ngx.exit(...)` 形式出现
 - [ ] cosocket 均 `settimeouts`；错误路径 `close()`，成功路径 `setkeepalive()`

@@ -83,6 +83,7 @@ func FetchContext(ctx context.Context, id string) ([]byte, error) {
 
 ## 发布纪律
 
+- 涉及已授权的 Git 提交时，使用 `git-commit` 核对暂存差异，填写一行标题和按主题分条的正文大纲。
 - 顺序：`git status --porcelain` 为空 → CHANGELOG 已写本版 → `apidiff` 无 incompatible 或已 ⚠ 标注 → `make release-check TAG=vX.Y.Z` → `git tag -a vX.Y.Z -m "..."` → push tag。任何一步失败停下，不跳。
 - `/v2` 模块只能打 `v2.x.y`；打了 `v2.0.0` 而 path 无 `/v2`，`go get` 会当作 `+incompatible` 或拒绝。
 - goreleaser 要点：`builds.env: [CGO_ENABLED=0]`、`flags: [-trimpath]`、`ldflags: -s -w -X main.version={{.Version}}`、`mod_timestamp: "{{ .CommitTimestamp }}"` 让构建可复现；`goreleaser release --snapshot --clean` 在非 tag 提交上验证配置；`changelog.filters.exclude: ['^docs:', '^test:']`。
@@ -105,6 +106,8 @@ func FetchContext(ctx context.Context, id string) ([]byte, error) {
 - `internal/`：`example.com/app/internal/...` 只能被 `example.com/app/...` 导入，编译器强制；库要暴露半公开 API 时用 `internal/` + 顶层薄包装，不靠"请勿使用"注释。
 
 ## 项目布局与依赖方向
+
+先按[模块规划与职责边界](../tech-design-review/references/responsibility-boundaries.md)明确各业务包的公开入口和允许的 import 方向，再对照下面的分层示例。按实际包路径约束反向引用，防止业务包通过公共包间接依赖具体驱动。
 
 ```
 cmd/<app>/main.go       只做装配：读配置、建依赖、启动

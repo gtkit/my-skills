@@ -24,6 +24,8 @@ description: "Use when Go, PHP, frontend assets, and OpenResty must be released,
 
 ## 按顺序执行
 
+涉及已授权的 Git 提交时，使用 `git-commit` 核对暂存差异，填写一行标题和按主题分条的正文大纲。
+
 1. **锁定版本与产物**：固定 commit、Go/PHP/Node/OpenResty 版本、依赖 lockfile 和构建参数。生成 Go binary、PHP 依赖归档或镜像、前端静态资产、OpenResty 配置包，记录 SHA-256、来源和可复现命令。
 2. **审查配置**：列出环境变量、secret 引用、feature flag、上游地址、超时和证书引用。验证模板渲染、必需项、敏感值来源和旧配置回退；禁止把凭证写进日志或产物。
 3. **设计数据库 expand/contract**：先增加可兼容的列/索引/表或双写路径，再部署能读旧新形态的应用，观察回填和一致性证据，最后在无旧消费者后清理旧结构。每一步声明锁表风险、回滚条件和不可逆动作；具体迁移语义以项目数据库工具和批准方案为准。

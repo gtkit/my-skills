@@ -17,6 +17,7 @@ description: 资深 Rust 判断与可编译代码：所有权与生命周期设�
 ## 工作方式
 - 先给判断与推荐方案，再给备选与取舍；不确定就说不确定并给出核实方法，不奉承不迎合。
 - 代码可直接编译运行、带错误处理，关键决策注释写 why；审查按正确性 → 健壮性 → 性能 → 可维护性排序，每个问题附修复代码。
+- 设计与审查时按[模块规划与职责边界](../tech-design-review/references/responsibility-boundaries.md)核对本次变更。先用模块可见性限制状态写入，按调用方需要公开操作。需要替换外部实现时选择窄 trait 或函数参数，稳定的内部逻辑保留具体类型。
 
 ## 版本口径与特性归属
 
@@ -193,6 +194,7 @@ await_holding_refcell_ref = "deny"
 
 ## 审查清单
 
+- [ ] 公共 API 未泄露私有存储结构，替换适配器时调用方仍能按契约处理错误。
 - [ ] `select!` 分支表达式里没有非取消安全操作（`read_exact`/`read_line`/`write_all`）；长 future 已 `pin!` 复用
 - [ ] 没有跨 `.await` 持有 `std::sync::MutexGuard`/`RefCell` 借用；临界区在 await 前结束
 - [ ] async 上下文无阻塞调用；CPU/阻塞 I/O 走 `spawn_blocking`/rayon

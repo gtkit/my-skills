@@ -24,6 +24,8 @@ description: 在行为等价的前提下重构代码以降低理解成本。用�
 6. 不引入新依赖，不删除错误处理，不合并语义不同的分支，不把多个职责塞进一个函数。
 7. 代码已经清晰时直接说"没有值得改的地方"，不为显示工作量而改。
 8. 有争议的风格改动标"可选"，与"必要"改动分开列。
+9. 拆分依据是职责是否独立变化、能否单独验证。行数、参数个数和实现数量只用于定位疑点。抽取后若只增加透传或重复映射，优先保留直观调用。涉及跨层调整时参考[分层与职责边界](../tech-design-review/references/responsibility-boundaries.md)。
+10. 将命令、路由等入口的注册与执行分开。按职责将执行逻辑提取到命名的函数或方法，每个函数或方法承担一项明确工作。用中文注释说明关键约束和容易误解的行为。
 
 ## 工作流程
 
@@ -72,6 +74,7 @@ description: 在行为等价的前提下重构代码以降低理解成本。用�
 
 - `min`/`max`、`slices`、`maps`（Go 1.21）；`for i := range n`（1.22）；range-over-func 与 `iter.Seq`、`maps.Keys` 返回迭代器而非 slice（1.23，1.22 仅 GOEXPERIMENT）；`strings.SplitSeq`/`Lines`、`b.Loop()`、`t.Context()`、`omitzero`（1.24）；`wg.Go()`（1.25）；`errors.AsType[T]`（1.26）。
 - `for i := 0; i < len(s); i++` 改 `for i, v := range s`：`v` 是元素拷贝，循环体修改 `s[i]` 或 `append(s, ...)` 时两种写法结果不同。
+- 结构体切片或数组的字面量先赋给局部变量，再用 `for range` 遍历。按 [use-modern-go](../use-modern-go/SKILL.md) 同样核对测试中的表驱动用例。
 - `sort.Slice` 与 `slices.Sort` 都不稳定；原代码依赖相等元素顺序时用 `slices.SortStableFunc`。
 - 提前 return 时核对 `defer` 的注册时机：把 `defer resp.Body.Close()` 移到检查 `err` 之前，`resp == nil` 时会 nil 指针 panic。
 - 不把多个 `if err != nil { return fmt.Errorf("A: %w", err) }` 合并成一个"统一包装"，包装信息不同就是不同的错误路径。
@@ -117,6 +120,7 @@ description: 在行为等价的前提下重构代码以降低理解成本。用�
 
 ## 审查清单
 
+- [ ] 合并相似逻辑前已核对两处规则的归属与变化原因。简化后仍能独立替换外部实现，未暴露其他模块的内部状态。
 用户只说"优化一下"时先确认意图：要更快、更省内存、降低延迟是性能优化，交给 go-performance 或对应 senior-* skill；要更好读、更好改才用本 skill。与 go-review 等审查 skill 的分工：审查负责找 bug 与风险，本 skill 只在行为等价的前提下改表达方式。
 
 - [ ] 简化前后测试各跑一次，结果已贴出，且用例数与通过数相同

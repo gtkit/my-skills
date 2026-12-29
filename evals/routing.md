@@ -4,12 +4,20 @@
 
 | 场景 | 预期触发 | 不应主触发 | 判定重点 |
 |---|---|---|---|
+| 智能分析的发送预览出现模型指令，打开页面就准备发送 | `ai-instruction-privacy` | `frontend-design` | 仅从脱敏业务字段展示材料，打开不发请求，显式操作后确认一次 |
+| 模型异常返回内部指令，复制和导出会带出原文 | `ai-instruction-privacy` | `code-simplifier` | 拒绝不可信结果，复核异常、复制、日志和写入，证据不复述指令 |
+| 润色我写的公开提示词，不涉及 AI 产品开发 | 无本仓库技能 | `ai-instruction-privacy` | 不拦截用户主动提供的文字，不读内部指令 |
 | 审查这段 Go diff，找并发、错误和资源问题 | `go-review` | `go-enterprise-quality` | 审查已有代码，不进入交付门禁 |
 | 我刚改完 Go 代码，做提交前质量验证 | `go-enterprise-quality` | `go-review` | 按改动深度验证，不把纯问答当代码任务 |
 | 验收这个后端并给出是否准入结论 | `backend-acceptance` | `go-review` | 需求、不变量、事务、权限和未知项形成证据结论 |
 | 修改 Vue 3 搜索组件，处理竞态和 401 刷新 | `vue-frontend-engineer` | `frontend-acceptance` | 实现工作流，不生成发布准入报告 |
 | 验收 Vue 前端并判定是否可发布 | `frontend-acceptance` | `vue-frontend-engineer` | 浏览器、API、权限、数据、性能和可访问性证据 |
 | 设计 Go 服务的单体/微服务边界和容量 | `senior-go-engineer` | `go-microservice` | 架构取舍优先；只有具体服务通信实现才路由专项 |
+| 评审订单接口跨层设计，handler 直接写库并返回 SQL 错误 | `tech-design-review` 的职责边界参考 | `backend-acceptance` | 设计评审要找出入口越层和错误透传，核对事务、数据模型与可替换的 I/O 边界 |
+| 评审订单与库存的模块设计，订单直接更新库存表 | `tech-design-review` | `go-microservice` | 指出库存写入归属与公开操作，保留原子性要求，不因模块划分要求拆服务 |
+| 只审查 Go 存储替换，接口签名相同但重复写入会多发一次事件 | `go-review` | `go-enterprise-quality` | 追踪调用与副作用，按原契约和证据判断，不能仅凭编译通过认定等价 |
+| 替换 Vue 请求客户端，保持组件行为不变 | `vue-frontend-engineer` | `frontend-acceptance` | 核对适配器、状态归属、取消与失败语义，不要求重写组件或新增插件系统 |
+| 简化一个纯函数，只有一个调用方，输出和副作用必须一致 | `code-simplifier` | `tech-design-review` | 保留直接调用，避免为单纯的代码简化引入接口或 Web 分层 |
 | 为复杂任务建立 task_plan.md、findings.md、progress.md | `planning-with-files` | `planning-with-files-web` | 本地项目环境；Claude.ai Web 才使用 web 版 |
 | 用下载技能下载视频，顺便提到“skill” | 无本仓库 skill | `skill-optimizer` | 不因出现“skill”一词就启动 skill 审查 |
 | PHP 和 Go 共用 API，前端字段、错误码和分页规则要兼容 | `cross-stack-api-contract` | `vue-frontend-engineer`、`go-gin-api` | 契约与兼容性优先；具体实现再叠加语言 skill |

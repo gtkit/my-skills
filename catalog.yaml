@@ -26,6 +26,15 @@ skills:
       - references/runtime-and-troubleshooting.md
     templates: []
     scripts: []
+  - name: ai-instruction-privacy
+    category: general
+    status: active
+    platforms: [claude, codex]
+    description: "开发、修改、排查或审查 AI 功能时，隔离内部指令与业务数据，核查发送授权、模型回显、预览、日志、错误和导出，防止提示词泄露。"
+    ui_metadata: false
+    references: []
+    templates: []
+    scripts: []
   - name: backend-acceptance
     category: general
     status: active
@@ -63,6 +72,15 @@ skills:
     ui_metadata: true
     references:
       - references/acceptance-matrix.md
+    templates: []
+    scripts: []
+  - name: git-commit
+    category: general
+    status: active
+    platforms: [claude, codex]
+    description: "根据实际差异撰写包含标题与变更大纲的 Git 提交信息。适用于拟写提交信息或执行用户已授权的 Git 提交。"
+    ui_metadata: false
+    references: []
     templates: []
     scripts: []
   - name: go-cache-consistency
@@ -502,7 +520,8 @@ skills:
     platforms: [claude, codex]
     description: "技术方案文档与 ADR 模板、容量估算公式、评审清单与否决项，语言无关。写或评审技术方案、设计文档、RFC、上线与回滚方案，或估算 QPS/副本数/连接数时使用。"
     ui_metadata: false
-    references: []
+    references:
+      - references/responsibility-boundaries.md
     templates: []
     scripts: []
   - name: use-modern-go
@@ -639,6 +658,20 @@ skills:
     description: "Use when defining Laravel Queue, Go MQ, or cross-language event contracts for delivery, idempotency, retries, DLQ, ordering, replay, or compensation."
     ui_metadata: false
     references: []
+    templates: []
+    scripts: []
+  - name: wails3-react-desktop
+    category: cross-stack
+    status: active
+    platforms: [claude, codex]
+    description: "用于 Wails v3 + React 多窗桌面端（SQLite、Win 主目标/Mac 开发）的架构分层、前后端可插拔模块、IPC/流式、跨平台与桌面质感约束。"
+    ui_metadata: false
+    references:
+      - references/architecture-and-plugins.md
+      - references/multi-window-and-ipc.md
+      - references/sqlite-local-storage.md
+      - references/windows-macos-compat.md
+      - references/desktop-ui-craft.md
     templates: []
     scripts: []
   - name: frontend-design

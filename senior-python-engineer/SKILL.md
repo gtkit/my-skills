@@ -17,6 +17,7 @@ description: 资深 Python 判断与代码：GIL 与 free-threading、asyncio �
 ## 工作方式
 - 先给判断与推荐方案，再给备选与取舍；不确定就说不确定并给出核实方法，不奉承不迎合。
 - 代码可直接编译运行、带错误处理，关键决策注释写 why；审查按正确性 → 健壮性 → 性能 → 可维护性排序，每个问题附修复代码。
+- 设计与审查时按[模块规划与职责边界](../tech-design-review/references/responsibility-boundaries.md)核对本次变更。按业务能力组织包，在应用入口或依赖提供函数中装配外部实现。用例只接收所需数据和能力，避免反向导入视图或依赖模块级可变会话。
 
 ## 核心规则
 
@@ -93,86 +94,22 @@ async def crunch(loop: asyncio.AbstractEventLoop, pool: ProcessPoolExecutor, dat
     return await loop.run_in_executor(pool, heavy_compute, data)
 ```
 
-## FastAPI + SQLAlchemy 2.0 async：事务边界
+## FastAPI + SQLAlchemy async 的事务与职责边界
 
-规则：一次请求一个 `AsyncSession`；事务边界在路由/服务层显式 `commit()`，依赖只负责失败时 `rollback()` 与关闭；`commit()` 必须在返回响应之前完成，否则唯一键冲突等错误会在响应发出后才暴露。
+订单创建可按下列职责组织，文件名沿用项目约定。
 
-```python
-"""订单服务：库存扣减（行锁）+ 金额用 Decimal。"""
+| 文件 | 职责 |
+|---|---|
+| `routes/orders.py` | 用 `APIRouter.add_api_route` 绑定已有的 `create_order` handler，并声明成功状态码和响应模型 |
+| `handlers/orders.py` | 接收并校验请求 DTO，调用订单 service，把结果转换成响应 DTO。订单商品不存在和库存不足分别按契约映射为 404 和 409 |
+| `services/orders.py` | 编排创建订单用例，按数量和库存执行规则，用 `Decimal` 计算金额，决定库存扣减与订单写入的事务范围 |
+| `repositories/orders.py` | 用 SQLAlchemy 查询、锁定和更新库存行、持久化订单，并在同一事务内执行这些操作 |
 
-from __future__ import annotations
+由应用装配创建请求级会话。通过事务管理器在用例成功时提交，失败时回滚并保留原始错误。在 handler 返回成功响应之前完成提交，让约束冲突仍能按响应契约处理。数据访问方法共享当前事务。
 
-from collections.abc import AsyncIterator
-from decimal import Decimal
-from typing import Annotated
-from uuid import UUID
-
-from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, Field
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
-
-from app.models import Order, Product
-
-engine = create_async_engine("postgresql+asyncpg://app:<password>@db/app", pool_pre_ping=True)
-# expire_on_commit=False：async 下 commit 后再访问属性会触发隐式加载并抛 MissingGreenlet
-SessionFactory = async_sessionmaker(engine, expire_on_commit=False)
-
-
-async def get_session() -> AsyncIterator[AsyncSession]:
-    async with SessionFactory() as session:
-        try:
-            yield session
-        except Exception:
-            await session.rollback()   # 路由未提交或中途抛错：回滚，不吞异常
-            raise
-
-
-router = APIRouter(prefix="/orders", tags=["orders"])
-
-
-class CreateOrderRequest(BaseModel):
-    product_id: UUID
-    quantity: int = Field(gt=0, le=1000)
-
-
-class OrderResponse(BaseModel):
-    model_config = {"from_attributes": True}
-
-    id: UUID
-    product_id: UUID
-    quantity: int
-    total_price: Decimal   # 序列化为字符串，客户端不会丢精度
-
-
-@router.post("/", response_model=OrderResponse, status_code=status.HTTP_201_CREATED)
-async def create_order(
-    body: CreateOrderRequest,
-    session: Annotated[AsyncSession, Depends(get_session)],
-) -> Order:
-    # with_for_update：对该行加锁，并发请求在此串行，避免超卖
-    product = await session.scalar(
-        select(Product).where(Product.id == body.product_id).with_for_update()
-    )
-    if product is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "product not found")
-    if product.stock < body.quantity:
-        raise HTTPException(status.HTTP_409_CONFLICT, f"insufficient stock: {product.stock}")
-
-    order = Order(
-        product_id=product.id,
-        quantity=body.quantity,
-        total_price=product.price * body.quantity,   # price 列为 Numeric，Python 侧即 Decimal
-    )
-    product.stock -= body.quantity
-    session.add(order)
-    await session.commit()          # 提交在返回之前：冲突/约束错误在此处变成 5xx，而非响应后
-    return order
-```
-
-- 高并发扣减优先用一条原子 SQL：`UPDATE product SET stock = stock - :n WHERE id = :id AND stock >= :n`，按 `rowcount` 判断成败，比行锁更省连接。
-- `pool_size` × worker 进程数 ≤ 数据库 `max_connections`；异步应用每个 worker 只有一个进程，连接池大小按并发估，不按 CPU 数。
-- Pydantic v2 的 `model_config = {"from_attributes": True}` 替代 v1 的 `orm_mode`；请求体与 ORM 模型分离，禁止把 ORM 对象直接当请求体。
+- 先读后扣减时在 repository 用 `with_for_update()` 锁定目标行。也可以使用按库存条件扣减的原子 SQL，并根据 `rowcount` 判断结果。库存扣减与订单创建仍在同一事务内。
+- 请求和响应 DTO 独立于 ORM。金额以 `Decimal` 计算，对外表示采用项目接口契约。
+- 连接数按部署实例数、worker 数和每进程连接池上限估算，并给其他客户端留余量。
 
 ## 数据脚本模板（Polars）
 
@@ -266,6 +203,7 @@ if __name__ == "__main__":
 
 ## 审查清单
 
+- [ ] 核心规则可脱离 Web 请求和真实数据库验证，替换存储时保留事务及错误语义。
 - [ ] 协程内没有同步阻塞调用；阻塞库经 `to_thread`/executor
 - [ ] `create_task` 结果被持有或使用 `TaskGroup`
 - [ ] 金额、比例等精度敏感值用 `Decimal`/整数，无 `float`

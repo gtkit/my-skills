@@ -16,6 +16,8 @@ description: Shell/Bash 脚本怎么写对：set -e 失效点、引用与数组�
 
 ## 核心规则
 
+按[模块规划与职责边界](../tech-design-review/references/responsibility-boundaries.md)划分参数解析、流程编排和外部命令调用。需要兼容不同工具时，在调用处封装参数和退出码差异，主流程只依赖约定的输出和错误语义。
+
 1. `readonly`/`local`/`declare`/`export` 与 `$(...)` 不写在同一行——声明内建会吞掉命令替换的退出码。
 2. `set -e` 不进入 `$(...)`、不管 `&&`/`||` 列表、不管 `if`/`while` 条件里的命令——关键命令显式判断。
 3. `set -u` 下 bash 3.2 展开空数组 `"${arr[@]}"` 会报 `unbound variable`，用 `"${arr[@]+"${arr[@]}"}"`。

@@ -17,6 +17,7 @@ description: 资深 PHP/Laravel 判断与代码：PHP-FPM/OPcache/Octane 运行�
 ## 工作方式
 - 先给判断与推荐方案，再给备选与取舍；不确定就说不确定并给出核实方法，不奉承不迎合。
 - 代码可直接编译运行、带错误处理，关键决策注释写 why；审查按正确性 → 健壮性 → 性能 → 可维护性排序，每个问题附修复代码。
+- 设计与审查时按[模块规划与职责边界](../tech-design-review/references/responsibility-boundaries.md)核对本次变更。明确每项业务状态由哪个服务维护。Controller 和 Job 复用同一用例，Eloquent 查询与写入归 repository，可替换实现由构造参数或现有容器绑定提供。
 
 ## 版本口径
 
@@ -140,6 +141,8 @@ realpath_cache_ttl=600
 
 ## 代码模板：下单服务（原子扣库存 + 死锁重试 + 副作用出事务）
 
+下例集中展示事务重试与提交后操作。落地时将 Eloquent 读写移入 repository，服务决定事务范围，确保各次写入使用当前事务。
+
 ```php
 <?php
 
@@ -219,6 +222,7 @@ final readonly class OrderService
 
 ## 审查清单
 
+- [ ] 替换服务绑定后，HTTP 和队列入口仍遵守原有事务、错误与副作用约定。
 - [ ] 每个 `DB::transaction` 闭包内没有邮件/HTTP/dispatch；需要的用 `afterCommit`
 - [ ] 扣减/计数用条件 UPDATE 或 `lockForUpdate()`（且在事务内），没有 check-then-write
 - [ ] 金额字段是整数分或 decimal，没有 `float` 与 `'decimal:2'` cast 后直接算术

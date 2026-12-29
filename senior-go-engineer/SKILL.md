@@ -60,9 +60,9 @@ description: Go 架构判断与方案取舍：必问的容量数字、单体与�
 
 ### 分层与依赖方向
 
-- 依赖只能向内：`handler → service → repository`，反向调用（repository 引 handler 的 DTO）是错误。
+- Web 请求从 handler 调用 service，由 service 通过持久化和出站调用契约访问 repository 或 client。源码依赖朝向业务边界，外围实现由入口装配，service 不接收 HTTP 请求对象，repository 不依赖 handler 的 DTO。跨层契约、错误与事务归属见[分层与职责边界](../tech-design-review/references/responsibility-boundaries.md)。
 - 领域代码放 `internal/`：go 命令禁止 `internal/` 父目录之外的包导入它（报 `use of internal package ... not allowed`），比文档约束可靠。
-- 布局按领域不按类型：`internal/order`、`internal/payment`，不是 `models/`、`services/`、`utils/`。按类型分包的后果是任何需求都要改 3 个包，且 `models` 成为所有包的公共依赖。
+- 先按业务能力确定包边界和数据归属。新增领域包可用 `internal/order`、`internal/payment`，已有分层目录沿用项目约定。跨包只依赖公开能力，避免通过共享模型直接修改其他模块的状态。
 - `pkg/` 只放确实被外部仓库引用的代码；没有外部引用者时不建 `pkg/`。
 - `cmd/<binary>/main.go` 只做装配（读配置、构造依赖、启动、优雅关闭），业务逻辑不进 `main`。
 
@@ -70,7 +70,7 @@ description: Go 架构判断与方案取舍：必问的容量数字、单体与�
 
 - 接口在使用方定义，不在实现方：使用方只声明自己需要的 1–3 个方法，实现方无需知道接口存在（Go 隐式实现）。
 - 接口按行为命名（`OrderReader`、`Publisher`），不按实现命名（`MySQLOrderRepo` 是结构体名）。
-- 接受接口、返回具体类型；只有一个实现且没有测试替身需求的接口是多余抽象。
+- 需要抽象时优先接受接口、返回具体类型。稳定的包内逻辑直接调用。即使只有一个实现，隔离外部 I/O、替换策略或注入测试替身也可使用窄接口，由入口装配。避免只为转发方法增加抽象。
 - 接口方法超过 5 个，先问是否把两个职责放进了一个接口。
 
 ### 泛型的适用边界

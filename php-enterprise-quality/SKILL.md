@@ -35,6 +35,7 @@ description: "Use when PHP/Laravel changes need CI gates for tests, static analy
 
 ## 检查清单
 
+- [ ] 按[模块规划与职责边界](../tech-design-review/references/responsibility-boundaries.md)核对发生变动的服务绑定。替换实现时，检查实际解析到的类、状态归属和失败时的副作用。
 - [ ] PHP/Laravel/Composer 和工具版本来自项目文件或实际命令输出。
 - [ ] Composer 依赖可解析，lockfile 与自动加载状态一致。
 - [ ] PHPUnit/Pest、Pint、PHPStan/Psalm 命令和结果可复现。

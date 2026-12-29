@@ -48,11 +48,18 @@ Gin 服务的骨架与中间件参考。业务错误与日志沿用目标项目�
 
 ## 项目结构
 
+按[模块规划与职责边界](../tech-design-review/references/responsibility-boundaries.md)确认状态由哪个业务模块维护。跨模块操作调用该模块公开的业务能力，禁止在 handler 中拼接多个模块的数据库操作。替换存储实现时，核对原有 HTTP 状态码与响应契约。
+
+路由文件只注册方法、路径和中间件，并绑定已有 handler。handler 按业务功能分文件，负责绑定和校验 DTO、调用 service，以及生成响应。业务规则与事务范围归 service，SQL/ORM 操作归 repository，外部 HTTP/gRPC 归 client。沿用项目现有文件和包命名。
+
 ```
-cmd/server/main.go        启动：logger、validator、engine、http.Server、信号
-internal/{handler,dto}/   handler 只做绑定、调 service、写响应；dto 放请求结构与校验注册
-internal/{service,repository}/  业务逻辑返回 *apperror.AppError；repository 翻译驱动错误（见 go-database-patterns）
-internal/middleware/ pkg/response/  本文件的中间件；成功响应结构
+cmd/server/main.go      依赖装配、服务器启动和关闭
+internal/router/        路由分组、中间件挂载、绑定 handler
+internal/handler/       按功能存放的 handler
+internal/dto/           请求与响应的传输结构
+internal/service/       业务流程、业务校验与错误语义
+internal/repository/    数据访问与持久化错误处理
+internal/client/        出站服务调用
 ```
 
 ## 请求体限制与路由超时
@@ -97,6 +104,7 @@ func FireAndForget(c *gin.Context, do func(ctx context.Context, cp *gin.Context)
 - [ ] `http.Server` 的 `ReadHeaderTimeout/ReadTimeout/WriteTimeout/IdleTimeout/MaxHeaderBytes` 全部设置
 - [ ] `signal.NotifyContext` + `Shutdown`，超时 < `terminationGracePeriodSeconds`
 - [ ] 已核对 Gin 版本、同模块 handler、DTO、响应工具和中间件；所有结构化输入使用来源匹配的原生绑定与 `binding` 标签
+- [ ] 路由在独立文件中绑定已有 handler，handler 调用 service，业务条件和持久化分别由对应层处理
 - [ ] 没有擅自新增手工解码、自定义 binder 或单次封装；确需的适配有契约证据与明确授权，保留原有安全约束
 - [ ] 错误使用项目已有统一出口（本 skill 示例为 `ginmw.Fail`）；无原始错误泄漏、重复写响应或拒绝后继续执行业务；确需的 validator 注册在启动时完成并检查错误
 - [ ] 路由组挂 `RouteTimeout`；handler 内每个 IO 都传 `c.Request.Context()`
