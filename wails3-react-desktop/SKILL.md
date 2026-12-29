@@ -12,8 +12,9 @@ description: 用于 Wails v3 + React 多窗桌面端（SQLite、Win 主目标/Ma
 本技能只约束 **Wails v3 专属范式、跨端分层边界、前后端可插拔装配、多窗与本地存储、Win/Mac 兼容及桌面端质感**；通用规范按需联动对应技能，不在此重复：
 
 - Go 并发、错误、安全、现代写法：`go-concurrency`、`go-error-handling`、`go-security`、`use-modern-go`
-- React/Vite 通用工程与性能：`senior-frontend-engineer`
-- 视觉方向与界面打磨：`frontend-design`、`anti-ui-slop`
+- React 19 / Vite 通用工程与状态：`react-typescript-engineering`、`senior-frontend-engineer`
+- 视觉方向与界面打磨：`frontend-design`
+- AI 调用、流式编排、Tool Calling 与 RAG：`ai-app-engineering`、`local-rag-and-doc-pipeline`
 - AI 提示词隔离与外发确认：`ai-instruction-privacy`
 
 ## 六条不可妥协红线

@@ -1,6 +1,6 @@
 ---
 name: frontend-acceptance
-description: "Use for evidence-based audits or release gates of Vue/React frontends; build success or screenshots alone are insufficient."
+description: Vue/React 前端证据化验收与发布门禁：核查浏览器行为、契约、权限、状态一致性、性能与可访问性；仅构建通过或截图不等于通过。
 ---
 
 # 前端项目验收与风险准入

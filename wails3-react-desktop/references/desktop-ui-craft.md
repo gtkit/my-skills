@@ -1,6 +1,6 @@
 # Craft-Native 桌面端 UI 质感与交互规范
 
-本文定义 Wails v3 + React 桌面端的基础视觉架构、语义 Token 约束、反“套壳网页”验收清单及 AI 交互专属细节。具体品牌调性与页面构图创意可与 `frontend-design`、`anti-ui-slop` 配合使用，但不得违背本规范的工程底线。
+本文定义 Wails v3 + React 桌面端的基础视觉架构、语义 Token 约束、反“套壳网页”验收清单及 AI 交互专属细节。具体品牌调性与页面构图创意可与 `frontend-design` 配合使用，但不得违背本规范的工程底线。
 
 ## 1. 风格定位：Craft-Native 精致原生极简风
 

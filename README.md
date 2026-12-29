@@ -34,7 +34,6 @@
 | `kratos-skills` | go-kratos 项目开发、审查、排障与迁移：以已核实的 v3 稳定版为基线，覆盖 Proto/Buf、HTTP/gRPC、slog/OTel、校验、Wire 和生命周期；保留现有项目版本与架构 |
 | `go-cobra` | Cobra 命令树、参数与 flags、父子 hook、context、错误/输出、补全与命令测试；不默认搭配 Viper |
 | `go-viper` | Viper 来源优先级、flag/env 绑定、结构体解码、配置校验、重载与实例隔离；评估请求不自动引入依赖 |
-| `go-lo` | samber/lo 集合、查找、条件与指针工具的 nil、顺序、重复 key、别名、错误与子包边界；不批量替换循环 |
 | `go-error-handling` | `AppError`（`Error/Unwrap/Is`）、错误码分段、可重试分类、ctx 取消映射 499/504、跨服务错误映射、panic 边界、wrap 边界 |
 | `go-context` | context 的传播、deadline、取消原因、请求级 value、后台任务与有界收尾；区分普通请求、必要收尾和可靠异步任务 |
 | `go-concurrency` | 内存模型要点、goroutine 生命周期、有界并发三选一、worker pool、pipeline、singleflight、sync 原语适用条件、泄漏与死锁、`testing/synctest` |
@@ -65,22 +64,19 @@
 | skill | 内容 |
 |---|---|
 | `senior-frontend-engineer` | 跨框架前端工程判断：Core Web Vitals、React/Vue 渲染与水合、现代 CSS、Vite 构建与包体、安全和可访问性；Node 服务端由对应技能负责 |
+| `react-typescript-engineering` | React 19 + TypeScript 开发工作流：Compiler 规则、状态分层、派生状态反模式、异步竞态取消、表单、Tailwind v4 与行为测试；桌面壳见 `wails3-react-desktop` |
 | `vue-frontend-engineer` | Vue 3 + JavaScript/TypeScript 的生产开发工作流：组件、路由、状态、API 适配、异步竞态、令牌刷新、表单、测试、安全、性能与可访问性；不替代前端验收 |
 | `frontend-acceptance` | 前端项目证据化验收：需求追踪、浏览器行为、API 契约、权限/租户、数据一致性、安全、性能、可访问性和准入报告；构建/截图不等于通过 |
 
 #### 第三方设计技能
 
-以下目录保留上游固定提交的原始内容、许可证及已有作者声明；本仓库新增的 `UPSTREAM.md` 记录来源、提交、导入日期和本地包装差异，不改写上游 `SKILL.md` 或调用策略。
+以下目录保留上游固定提交的原始内容、许可证及已有作者声明；本仓库新增的 `UPSTREAM.md` 记录来源、提交、导入日期和本地包装差异，不改写上游 `SKILL.md` 或调用策略。在 `catalog.yaml` 中标记 `third_party: true`（仅豁免 `description` 150 字符限制）。
 
 | skill | 用途 | 许可证与来源 |
 |---|---|---|
 | `frontend-design` | 根据产品和受众确定视觉方向、字体、配色与布局 | Apache-2.0；[来源与提交](frontend-design/UPSTREAM.md) |
-| `anti-ui-slop` | 产品界面、打磨、设计审查与视觉检查 | Apache-2.0；iOS 衍生材料另含 MIT 声明；[来源与提交](anti-ui-slop/UPSTREAM.md) |
-| `high-end-visual-design` | 明确选择玻璃质感、大留白、柔和阴影与动效的视觉风格 | MIT；[来源与提交](high-end-visual-design/UPSTREAM.md) |
 
-`high-end-visual-design` 保留上游显式调用策略，使用 `$high-end-visual-design` 指定。三个技能沿用现有单向同步：先维护本仓库，再执行 `./sync.sh frontend-design anti-ui-slop high-end-visual-design` 安装到 `~/.agents/skills`。上游更新应按明确提交重新导入，并同步更新来源记录；不从安装副本反向覆盖上游记录。
-
-为保持原文，`frontend-design` 和 `anti-ui-slop` 的描述保留超过本仓库 150 字符约定的上游长度。现有 `scripts/validate.ps1` 没有第三方豁免，按其当前规则这两项会报描述长度错误；该差异不代表已通过全仓校验。
+沿用单向维护：先更新本仓库，再执行 `./sync.sh --link frontend-design` 同步到 `~/.agents/skills`。上游更新应按明确提交重新导入，并同步更新来源记录。
 
 ### OpenResty 与 Lua
 
@@ -104,6 +100,7 @@
 | skill | 内容 |
 |---|---|
 | `ai-instruction-privacy` | AI 内部指令隔离、发送确认、回显防护及各端输出检查 |
+| `ai-evals-and-regression` | Prompt、RAG、Tool Calling/Agent 评测数据集、确定性断言、LLM-as-a-Judge 与回归发布门禁 |
 | `tech-design-review` | 技术方案与 ADR 模板、分层与职责边界、容量估算、评审清单与否决项，适用于各语言 |
 | `code-simplifier` | 代码简化：行为等价性验证步骤、性能特征变化提醒、不动的边界（并发、金融精度、错误路径、安全校验） |
 | `backend-acceptance` | Go/PHP/Node.js 等后端的生产风险审计：业务规则来源、调用链、不变量、事务、幂等、并发、权限、安全、索引、容量、失败补偿与证据门禁 |
@@ -126,12 +123,15 @@
 | `fullstack-performance` | 浏览器到网关、PHP/Go、Redis、数据库和 MQ 的性能预算、基线、压测、定位和容量评估。 |
 | `async-job-contracts` | Laravel Queue、Go MQ 和跨语言事件的 schema 版本、投递语义、幂等、重试、DLQ、顺序和回放。 |
 | `wails3-react-desktop` | Wails v3 + React 多窗桌面端的四层架构边界、前后端可插拔模块、IPC/流式推送、SQLite 本地存储、Win/Mac 兼容与 Craft-Native 桌面质感约束。 |
+| `ai-app-engineering` | AI 应用正向工程：多模型 Provider 抽象与容错、Structured Outputs、Tool Calling/Agent Loop 熔断、SSE 流式与上下文预算。 |
+| `local-rag-and-doc-pipeline` | 本地知识库与办公文档解析切片（Word/Excel/PPT/PDF/OCR）、SQLite FTS5/向量混合检索、RRF、引用溯源与增量索引。 |
+| `mcp-and-agent-integration` | MCP Server/Client 开发与安全审查：stdio/Streamable HTTP、工具 Schema、最小授权、子进程回收与防 Tool Poisoning。 |
 
 ### 流程工具
 
 | skill | 内容 |
 |---|---|
-| `planning-with-files` / `planning-with-files-web` | 基于文件的任务规划（task_plan / findings / progress）；在 git 仓库内使用时把三个文件写入 `.git/info/exclude` |
+| `planning-with-files` | 超长跨会话任务的持久化文件规划（task_plan / findings / progress）；常规多步任务优先使用代理原生规划 |
 
 ## 与 harness-engineering / openspec-auto 的分工
 
@@ -145,14 +145,15 @@
 - 任何语言的开发、构建、测试、调试或验证会产生临时资源时，搭配 `development-cleanup`，从创建前的隔离和登记做到交付前的清理和回查。
 - Go 任务入口或跨专题组合不明确时先走 `go-task-router`；已明确单一专项的直接进入专项，不预读整库。实际编写或审查 Go 代码按 `use-modern-go` 核对版本；交付前验证走 `go-enterprise-quality`（按影响面分级；纯文档不触发，源码日志/错误文本修改才跑 build/vet）；审查走 `go-review`；架构与选型问题走 `senior-go-engineer`，方案文档走 `tech-design-review`。
 - context 传播、取消、请求脱离与收尾边界统一走 `go-context`；goroutine 调度走 `go-concurrency`，deadline 传播实现走 `go-microservice`，预算数值走 `go-stability-engineering`。调用方定位由 `go-review/references/code-navigation.md` 提供共享指导，语义工具和文本搜索都须说明覆盖范围。
-- Cobra 命令行任务直接走 `go-cobra`，只有涉及 Viper 配置绑定/解析时追加 `go-viper`；Viper 可独立用于服务配置。使用或审查 samber/lo 时选 `go-lo`，不因普通 Go 实现任务加载这三项或自动引入依赖。
+- Cobra 命令行任务直接走 `go-cobra`，只有涉及 Viper 配置绑定/解析时追加 `go-viper`；Viper 可独立用于服务配置。集合操作优先使用 Go 标准库（见 `use-modern-go`），不因普通循环引入 `samber/lo`。
 - go-kratos 框架集成使用 `kratos-skills`，按需补充现有 Go 专项；v3 的 JSON、slog、JWT/OTel 与生成器按对应版本核对，不因技能示例升级已有项目、替换日志库或强制迁入模板分层。Ory Kratos 身份系统不适用。
 - 前端开发走 `vue-frontend-engineer`（Vue 3 项目）或 `senior-frontend-engineer`（跨框架判断）；交付验收再走 `frontend-acceptance`。前端发现授权、事务、幂等或数据一致性问题时，升级到 `backend-acceptance`。
 - 后端交付验收优先走 `backend-acceptance`，再按语言和风险路由到 `go-review`、`go-enterprise-quality`、`go-testing`、`go-data-consistency`、`go-security`、`go-database-patterns`、`go-stability-engineering`、`go-microservice` 或对应的 `senior-*` skill。
 - Go/PHP/前端/OpenResty 的接口联调先走 `cross-stack-api-contract`；发布顺序、迁移、灰度或回滚走 `polyglot-release-engineering`；PHP 代码交付门禁走 `php-enterprise-quality`。
 - 生产故障先走 `incident-response`；跨语言链路字段和告警走 `cross-stack-observability`；OpenResty 配置与流量操作走 `openresty-gateway-operations`。
 - 跨语言依赖、密钥和镜像治理走 `polyglot-security-supply-chain`；测试层次和故障注入设计走 `polyglot-test-engineering`；版本升级走 `runtime-upgrade-migration`；跨层性能排查走 `fullstack-performance`；事件/任务契约走 `async-job-contracts`。
-- 开发或审查 Wails v3 + React 多窗桌面端时走 `wails3-react-desktop`，并按需联动 Go 专项（`go-concurrency`、`go-error-handling`、`go-security`、`use-modern-go`）、前端与视觉技能（`senior-frontend-engineer`、`frontend-design`、`anti-ui-slop`）以及 AI 外发隐私隔离（`ai-instruction-privacy`）。
+- 开发或审查 Wails v3 + React 多窗桌面端时走 `wails3-react-desktop`，并按需联动 React/UI（`react-typescript-engineering`、`frontend-design`）、Go 专项（`go-concurrency`、`go-error-handling`、`go-security`、`use-modern-go`）、AI 工程（`ai-app-engineering`、`local-rag-and-doc-pipeline`、`mcp-and-agent-integration`、`ai-evals-and-regression`）以及外发隐私隔离（`ai-instruction-privacy`）。
+- 维护校验与分层同步：运行 `python3 scripts/validate.py --strict --check-sync` 校验元数据、引用、`harness-engineering` 依赖与软链接一致性；使用 `./sync.sh --list-profiles` 查看分层集合，或 `./sync.sh --link --profile core desktop-ai --prune` 切换为精简全局常驻集（被裁剪项自动备份，仓库外技能不受影响）。
 - 主题归属只有一处实现，其他 skill 引用而不重复：日志/metrics/tracing 在 `go-observability`；限流/熔断/重试/超时预算在 `go-stability-engineering`；缓存一致性在 `go-cache-consistency`；事务与分布式事务在 `go-data-consistency`；错误类型与错误码在 `go-error-handling`。
 
 ## 重复与近似职责审查
@@ -160,7 +161,7 @@
 - `senior-frontend-engineer` 与 `vue-frontend-engineer` 不合并：前者是跨框架判断与参考，后者是 Vue 3/JS/TS 实现工作流。
 - `go-review`、`go-enterprise-quality` 与 `backend-acceptance` 不合并：前两者是 Go 专项审查/门禁，后者跨 Go/PHP/Node.js 编排业务和生产证据。
 - `go-microservice` 已覆盖 Go 微服务实现细节，保留为专项；`backend-acceptance` 只负责识别微服务验收风险并路由过去。
-- `planning-with-files` 与 `planning-with-files-web` 的行为相似但运行环境不同，保留两份并在描述中区分使用环境。
+- `planning-with-files` 仅保留本地项目版本；常规多步任务优先使用代理原生规划能力。
 - `openresty-patterns` 与 `senior-openresty-engineer` 分别承担可运行模式参考和架构判断，保留边界，不重复新增。
 - `cross-stack-api-contract` 负责契约和兼容性，`frontend-acceptance`/`backend-acceptance` 负责发布准入；`polyglot-test-engineering` 负责测试策略，不替代两者的验收结论。
 - `polyglot-release-engineering` 负责跨栈发布编排，`senior-devops-engineer` 负责基础设施判断，`go-engineering-governance` 负责 Go 包和版本发布纪律。

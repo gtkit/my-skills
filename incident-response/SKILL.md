@@ -1,6 +1,6 @@
 ---
 name: incident-response
-description: "Use when a production incident spans browser, gateway, PHP-FPM, Go, Redis, database, or external dependencies."
+description: 生产故障横跨浏览器、网关、PHP-FPM、Go、Redis、数据库或外部依赖时，用于分级止损、取证、回滚、降级与复盘。
 ---
 
 # 跨栈生产事故响应

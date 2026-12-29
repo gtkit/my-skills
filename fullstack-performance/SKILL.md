@@ -1,6 +1,6 @@
 ---
 name: fullstack-performance
-description: Use when tracing or capacity planning browser→OpenResty→PHP/Go→Redis/DB/MQ latency, throughput, errors, or resource regressions.
+description: 排查或规划浏览器→OpenResty→PHP/Go→Redis/DB/MQ 全链路延迟、吞吐、错误或资源回归与容量评估时使用。
 ---
 
 # 全栈性能预算与回归

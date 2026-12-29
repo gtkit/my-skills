@@ -1,6 +1,6 @@
 ---
 name: runtime-upgrade-migration
-description: Use when upgrading Go, PHP/Laravel, Vue/Node, or OpenResty versions/dependencies and needing compatibility, staged migration, rollback evidence.
+description: 升级 Go、PHP/Laravel、Vue/Node 或 OpenResty 运行时版本及核心依赖，需要兼容矩阵、分阶段迁移与回滚证据时使用。
 ---
 
 # 运行时与依赖升级迁移

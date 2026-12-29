@@ -1,6 +1,6 @@
 ---
 name: backend-acceptance
-description: "Use for backend audits and release gates covering business rules, transactions, idempotency, authorization, security, data integrity, and performance."
+description: 后端上线与发布准入审计：核查业务规则、事务、幂等、权限、安全、数据完整性与性能证据；不替代常规代码审查。
 ---
 
 # 后端项目验收与生产风险审计

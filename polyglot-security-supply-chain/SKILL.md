@@ -1,6 +1,6 @@
 ---
 name: polyglot-security-supply-chain
-description: Use when governing Go, PHP, npm, frontend, image, secret, SBOM, CVE, and license risks across a software supply chain.
+description: 治理 Go、PHP、npm、前端、镜像、密钥、SBOM、CVE 与开源许可证等跨栈供应链风险时使用。
 ---
 
 # 跨语言安全与供应链

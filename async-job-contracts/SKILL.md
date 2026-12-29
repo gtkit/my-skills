@@ -1,6 +1,6 @@
 ---
 name: async-job-contracts
-description: Use when defining Laravel Queue, Go MQ, or cross-language event contracts for delivery, idempotency, retries, DLQ, ordering, replay, or compensation.
+description: 定义或审查 Laravel Queue、Go MQ 及跨语言事件契约（投递语义、幂等、重试、DLQ、顺序、回放与补偿）时使用。
 ---
 
 # 异步任务与事件契约

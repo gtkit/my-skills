@@ -1,6 +1,6 @@
 ---
 name: php-enterprise-quality
-description: "Use when PHP/Laravel changes need CI gates for tests, static analysis, Composer, migrations, queues, or security checks."
+description: PHP/Laravel 变更需要测试、静态分析、Composer、迁移、队列或安全 CI 质量门禁时使用；运行时判断另见 senior-php-engineer。
 ---
 
 # PHP 企业级质量门禁

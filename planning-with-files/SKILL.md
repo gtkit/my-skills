@@ -1,6 +1,6 @@
 ---
 name: planning-with-files
-description: "Use for multi-step planning needing more than 5 tool calls; keep task_plan.md, findings.md, and progress.md on disk."
+description: 超长跨会话任务需落盘 task_plan.md、findings.md、progress.md 作为持久化记忆时按需使用；常规多步任务优先用代理原生规划。
 user-invocable: true
 allowed-tools: "Read, Write, Edit, Bash, Glob, Grep, WebFetch, WebSearch"
 hooks:

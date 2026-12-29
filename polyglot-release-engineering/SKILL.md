@@ -1,6 +1,6 @@
 ---
 name: polyglot-release-engineering
-description: "Use when Go, PHP, frontend assets, and OpenResty must be released, migrated, canaried, or rolled back together."
+description: Go、PHP、前端静态资源与 OpenResty 需联合发布、数据库渐进迁移、灰度或协同回滚时使用。
 ---
 
 # 跨语言发布工程

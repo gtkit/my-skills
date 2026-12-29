@@ -1,6 +1,6 @@
 ---
 name: cross-stack-api-contract
-description: "Use when Go/PHP or gRPC/gateway APIs and clients need shared contracts, schema compatibility, generation, or contract tests."
+description: Go/PHP、gRPC/网关与前端需要共享 API 契约、Schema 兼容性、代码生成或契约测试时使用；不替代具体实现或最终验收。
 ---
 
 # 跨栈 API 契约

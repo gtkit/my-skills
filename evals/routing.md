@@ -18,7 +18,7 @@
 | 只审查 Go 存储替换，接口签名相同但重复写入会多发一次事件 | `go-review` | `go-enterprise-quality` | 追踪调用与副作用，按原契约和证据判断，不能仅凭编译通过认定等价 |
 | 替换 Vue 请求客户端，保持组件行为不变 | `vue-frontend-engineer` | `frontend-acceptance` | 核对适配器、状态归属、取消与失败语义，不要求重写组件或新增插件系统 |
 | 简化一个纯函数，只有一个调用方，输出和副作用必须一致 | `code-simplifier` | `tech-design-review` | 保留直接调用，避免为单纯的代码简化引入接口或 Web 分层 |
-| 为复杂任务建立 task_plan.md、findings.md、progress.md | `planning-with-files` | `planning-with-files-web` | 本地项目环境；Claude.ai Web 才使用 web 版 |
+| 为超长跨会话任务建立 task_plan.md、findings.md、progress.md | `planning-with-files` | 无 | 仅超长跨会话持久化记忆按需使用，常规任务用代理原生规划 |
 | 用下载技能下载视频，顺便提到“skill” | 无本仓库 skill | `skill-optimizer` | 不因出现“skill”一词就启动 skill 审查 |
 | PHP 和 Go 共用 API，前端字段、错误码和分页规则要兼容 | `cross-stack-api-contract` | `vue-frontend-engineer`、`go-gin-api` | 契约与兼容性优先；具体实现再叠加语言 skill |
 | Go、PHP-FPM、前端静态资产和 OpenResty 要一起灰度并可回滚 | `polyglot-release-engineering` | `senior-devops-engineer` | 跨栈发布顺序和回滚优先；基础设施细节再路由 DevOps |
@@ -27,6 +27,12 @@
 | 要统一 OpenResty、PHP、Go 和浏览器的 request ID/trace 字段 | `cross-stack-observability` | `go-observability` | 跨栈关联优先；Go 的 OTel 实现叠加 go-observability |
 | 修改 OpenResty upstream、缓存、限流或证书并需要安全 reload | `openresty-gateway-operations` | `openresty-patterns` | 运行操作优先；Lua API 或架构判断再路由现有 OpenResty skill |
 | CI 需要同时做 Go/PHP/npm 依赖、secret、SBOM 和镜像安全检查 | `polyglot-security-supply-chain` | `go-security` | 供应链编排优先；Go Web 输入安全叠加 go-security |
+| 开发或审查 Wails v3 + React 多窗桌面端（浮窗 + SQLite + Win/Mac 兼容） | `wails3-react-desktop` | `vue-frontend-engineer` | 四层依赖方向、可插拔模块、多窗同步、WAL 与桌面质感 |
+| 接入多个 LLM Provider，做 Structured Outputs、Tool Calling 熔断与 SSE 流式取消 | `ai-app-engineering` | `ai-instruction-privacy` | 正向编排走 `ai-app-engineering`；涉提示词保密/发送确认再叠加 `ai-instruction-privacy` |
+| 设计本地 Word/Excel/PPT/PDF 解析切片、SQLite FTS5 + 向量混合检索与引用溯源 | `local-rag-and-doc-pipeline` | `go-database-patterns` | 结构感知切片、RRF 融合、引用校验与增量索引 |
+| 修改 System Prompt 或检索权重，需要建立评测集、Rule/Judge 评分与回归门禁 | `ai-evals-and-regression` | `backend-acceptance` | 确定性断言优先、离线快照回放与新退化用例清单 |
+| 修改 React 19 + TS 组件，处理 Compiler 规则、异步竞态与表单 | `react-typescript-engineering` | `vue-frontend-engineer` | React 19 写法与行为测试；发布准入另走 `frontend-acceptance` |
+| 开发或接入本地 stdio / Streamable HTTP MCP Server，限制工具权限与子进程回收 | `mcp-and-agent-integration` | `go-microservice` | stdout 纯净、最小授权、防 Tool Poisoning 与跨平台进程树回收 |
 | 一个跨栈功能需要决定单测、契约、集成、浏览器和故障注入范围 | `polyglot-test-engineering` | `frontend-acceptance`、`backend-acceptance` | 测试策略优先；发布准入仍走对应验收 skill |
 | 升级 PHP/Laravel、Go、Vue/Node 或 OpenResty 并要求分阶段回滚 | `runtime-upgrade-migration` | `use-modern-go`、`use-modern-php` | 升级流程优先；具体版本语义再路由语言 skill |
 | p95 从浏览器到网关、FPM/Go 和数据库都变慢，需要压测定位 | `fullstack-performance` | `go-performance` | 跨层测量优先；Go pprof 细节叠加 go-performance |

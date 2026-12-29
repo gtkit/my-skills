@@ -1,6 +1,6 @@
 ---
 name: openresty-gateway-operations
-description: Use when reviewing or operating Nginx/OpenResty gateways, upstreams, timeouts, buffering, certificates, traffic shifts, and rollback.
+description: 审查或操作 Nginx/OpenResty 网关配置、upstream、超时、缓冲、证书、切流与回滚时使用；Lua 写法另见 OpenResty 专项。
 ---
 
 # OpenResty 网关运行操作

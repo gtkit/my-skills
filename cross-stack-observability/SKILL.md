@@ -1,6 +1,6 @@
 ---
 name: cross-stack-observability
-description: Use when aligning request tracing, logs, metrics, sampling, and alerts across OpenResty, PHP, Go, and browsers.
+description: 对齐 OpenResty、PHP、Go 与浏览器间的链路追踪、日志字段、指标、采样与告警验证时使用。
 ---
 
 # 跨栈可观测性

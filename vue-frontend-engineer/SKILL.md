@@ -1,6 +1,6 @@
 ---
 name: vue-frontend-engineer
-description: "Use when building or changing Vue 3 apps with JavaScript/TypeScript, including components, routes, state, forms, APIs, tests, and browser behavior."
+description: 开发或修改 Vue 3 + JS/TS 应用（组件、路由、状态、表单、API 适配、竞态、测试与浏览器行为）时使用；发布准入另走 frontend-acceptance。
 ---
 
 # Vue 前端生产开发

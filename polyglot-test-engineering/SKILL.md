@@ -1,6 +1,6 @@
 ---
 name: polyglot-test-engineering
-description: Use when choosing and proving cross-stack unit, contract, integration, E2E, fault-injection, data, and flaky-test coverage.
+description: 设计并证明跨栈单元测试、契约、集成、E2E、故障注入、测试数据与 flaky 治理策略时使用。
 ---
 
 # 跨栈测试工程
